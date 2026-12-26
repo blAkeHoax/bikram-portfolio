@@ -1,0 +1,249 @@
+namespace bikram_menu_portfolio
+
+const DIST_DIR: str = "./dist"
+const FEEDBACK_DIR: str = "./data"
+const FEEDBACK_PATH: str = "./data/feedback.json"
+
+/// Returns the HTTP Content-Type header value for a given static file path.
+pub fn mime_type_for(path: str) -> str {
+    let lower = path.lower()
+    if lower.ends_with(".html") {
+        "text/html; charset=utf-8"
+    } else if lower.ends_with(".css") {
+        "text/css; charset=utf-8"
+    } else if lower.ends_with(".js") {
+        "application/javascript; charset=utf-8"
+    } else if lower.ends_with(".json") {
+        "application/json; charset=utf-8"
+    } else if lower.ends_with(".png") {
+        "image/png"
+    } else if lower.ends_with(".jpg") || lower.ends_with(".jpeg") {
+        "image/jpeg"
+    } else if lower.ends_with(".webp") {
+        "image/webp"
+    } else {
+        "application/octet-stream"
+    }
+}
+
+priv fn is_safe_relative_segment(seg: str) -> bool {
+    if seg.len() == 0 || seg == "." || seg == ".." {
+        return false
+    }
+    if seg.contains("/") || seg.contains("\\") || seg.contains("..") {
+        return false
+    }
+    let raw = std.bytes.of_str(seg)
+    for b in raw {
+        if b < 0x20u8 || b == 0x7fu8 {
+            return false
+        }
+    }
+    true
+}
+
+/// Strips control bytes (preserving newline/tab for multi-line messages) and trims whitespace.
+pub fn sanitize_field(s: str, allow_newlines: bool, max_len: u64) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let trimmed = s.trim()
+    let raw = std.bytes.of_str(trimmed)
+    let count: u64 = 0
+    for b in raw {
+        if count >= max_len {
+            break
+        }
+        if b == '\n' && allow_newlines {
+            out.push_byte('\n')
+            count += 1
+        } else if b == '\t' {
+            out.push_byte(' ')
+            count += 1
+        } else if b >= 0x20u8 && b != 0x7fu8 {
+            out.push_byte(b)
+            count += 1
+        }
+    }
+    try {
+        out.to_str()?.trim()
+    } catch {
+        std.Malformed { .. } => "",
+    }
+}
+
+priv fn json_response(status: u16, body: str) -> http.Response {
+    http.Response.text(status, body.clone()).with_content_type("application/json; charset=utf-8")
+}
+
+priv fn error_json(status: u16, msg: str) -> http.Response {
+    let payload = ApiErrorResponse { ok: false, error: msg.clone() }
+    json_response(status, std.json.encode(payload))
+}
+
+priv fn read_feedback_store(feedback_path: str) -> FeedbackStore needs { std.sys.Fs } {
+    let exists = try {
+        std.sys.Fs.exists(feedback_path)?
+    } catch {
+        std.sys.IoError { .. } => return FeedbackStore { entries: [] },
+    }
+    if !exists {
+        return FeedbackStore { entries: [] }
+    }
+    let text = try {
+        std.sys.Fs.read_text(feedback_path)?
+    } catch {
+        std.sys.IoError { .. } => return FeedbackStore { entries: [] },
+        std.Malformed { .. } => return FeedbackStore { entries: [] },
+    }
+    try {
+        std.json.decode<FeedbackStore>(text)?
+    } catch {
+        std.json.Bad { .. } => FeedbackStore { entries: [] },
+    }
+}
+
+priv fn serve_static_file(fs_path: str, mime: str) -> http.Response needs { std.sys.Fs } {
+    let exists = try {
+        std.sys.Fs.exists(fs_path)?
+    } catch {
+        std.sys.IoError { .. } => return error_json(500u16, "filesystem error"),
+    }
+    if !exists {
+        return error_json(404u16, "not found")
+    }
+    let bytes = try {
+        std.sys.Fs.read(fs_path)?
+    } catch {
+        std.sys.IoError { .. } => return error_json(404u16, "not found"),
+    }
+    http.Response.bytes(200u16, move bytes).with_content_type(mime)
+}
+
+priv fn handle_get_feedback(feedback_path: str) -> http.Response needs { std.sys.Fs } {
+    let store = read_feedback_store(feedback_path)
+    json_response(200u16, std.json.encode(store))
+}
+
+priv fn handle_post_feedback(body: [u8], feedback_dir: str, feedback_path: str) -> http.Response needs { std.sys.Fs } {
+    let input = try {
+        std.json.decode_bytes<FeedbackInput>(body)?
+    } catch {
+        std.json.Bad { .. } => return error_json(400u16, "invalid JSON payload"),
+    }
+
+    let name = sanitize_field(input.name, false, 120)
+    let role = sanitize_field(input.role, false, 120)
+    let email = sanitize_field(input.email, false, 160)
+    let message = sanitize_field(input.message, true, 1500)
+
+    if name.len() == 0 {
+        return error_json(400u16, "name is required")
+    }
+    if email.len() == 0 || !email.contains("@") {
+        return error_json(400u16, "valid email is required")
+    }
+    if message.len() == 0 {
+        return error_json(400u16, "message is required")
+    }
+
+    let store = read_feedback_store(feedback_path)
+    let next_id: u64 = store.entries.len() + 1
+    let entry = FeedbackEntry {
+        id: next_id,
+        name,
+        role,
+        email,
+        message,
+    }
+    store.entries.push(entry.clone())
+    let total = store.entries.len()
+
+    try {
+        std.sys.Fs.make_dir_all(feedback_dir)?
+        std.sys.write_text(feedback_path, std.json.encode_pretty(store))?
+    } catch {
+        std.sys.IoError { .. } => return error_json(500u16, "failed to persist feedback"),
+    }
+
+    let reply = FeedbackCreatedResponse { ok: true, entry, total }
+    json_response(201u16, std.json.encode(reply))
+}
+
+/// Core route handler shared by the live `http.App` layer and socket-free loopback unit tests.
+pub fn handle_request(
+    method: http.Method,
+    path: str,
+    body: [u8],
+    dist_dir: str,
+    feedback_dir: str,
+    feedback_path: str,
+) -> http.Response needs { std.sys.Fs } {
+    if path == "/api/feedback" {
+        return match method {
+            .Get => handle_get_feedback(feedback_path),
+            .Post => handle_post_feedback(body, feedback_dir, feedback_path),
+            _ => http.Response.wrong_method("GET, HEAD, POST"),
+        }
+    }
+
+    if method != .Get && method != .Head {
+        return http.Response.wrong_method("GET, HEAD")
+    }
+
+    if path == "/" || path == "/index.html" {
+        return serve_static_file("$dist_dir/index.html", mime_type_for("index.html"))
+    }
+    if path == "/styles.css" {
+        return serve_static_file("$dist_dir/styles.css", mime_type_for("styles.css"))
+    }
+    if path == "/app.js" {
+        return serve_static_file("$dist_dir/app.js", mime_type_for("app.js"))
+    }
+    if path == "/profile.json" {
+        return serve_static_file("$dist_dir/profile.json", mime_type_for("profile.json"))
+    }
+    if path == "/assets/bikram-cutout.png" {
+        return serve_static_file("$dist_dir/assets/bikram-cutout.png", mime_type_for("bikram-cutout.png"))
+    }
+    if path.starts_with("/assets/demos/") {
+        let prefix: str = "/assets/demos/"
+        let rel = path[prefix.len()..path.len()].clone()
+        if !is_safe_relative_segment(rel) {
+            return error_json(400u16, "invalid asset path")
+        }
+        return serve_static_file("$dist_dir/assets/demos/$rel", mime_type_for(rel))
+    }
+
+    error_json(404u16, "not found")
+}
+
+/// Live `http.App` layer wired to `./dist` and `./data/feedback.json`.
+pub layer PortfolioApp: http.App needs { std.sys.Fs } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 1u32)?
+        b.add(.Get, "/index.html", 2u32)?
+        b.add(.Get, "/styles.css", 3u32)?
+        b.add(.Get, "/app.js", 4u32)?
+        b.add(.Get, "/profile.json", 5u32)?
+        b.add(.Get, "/assets/bikram-cutout.png", 6u32)?
+        b.add(.Get, "/assets/demos/:file", 7u32)?
+        b.add(.Get, "/api/feedback", 8u32)?
+        b.add(.Post, "/api/feedback", 9u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let path_bytes = req.path()
+        let path = try {
+            std.text.from_utf8_slice(path_bytes)?
+        } catch {
+            std.Malformed { .. } => return error_json(400u16, "invalid path encoding"),
+        }
+        handle_request(req.method(), path, req.body_bytes(), DIST_DIR, FEEDBACK_DIR, FEEDBACK_PATH)
+    }
+}
+
+/// Starts the Blood HTTP preview server on `127.0.0.1:port`.
+pub fn serve_site(port: u16) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+    provide { PortfolioApp } {
+        http.serve(port)?
+    }
+}

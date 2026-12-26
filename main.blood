@@ -1,0 +1,45 @@
+namespace bikram_menu_portfolio
+
+pub fn main() -> u8 needs { std.sys.Host } {
+    let args = std.os.args()
+    let cmd = if args.len() > 0 { args[0].clone() } else { "build" }
+
+    if cmd == "build" {
+        return try {
+            let report = build_site("./dist", "./assets")?
+            let p_status = if report.copied_portrait { "copied" } else { "missing" }
+            let d_count = report.demo_images.len()
+            std.sys.Stdio.write_out("built portfolio to ${report.out_dir} (portrait: $p_status, demo images: $d_count)\n")?
+            0u8
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("build error ($kind): $path")
+                1u8
+            }
+        }
+    }
+
+    if cmd == "serve" {
+        return try {
+            let exists = std.sys.Fs.exists("./dist/index.html")?
+            if !exists {
+                let _ = build_site("./dist", "./assets")?
+            }
+            std.sys.Stdio.write_out("serving bikram-menu-portfolio at http://127.0.0.1:8080\n")?
+            serve_site(8080u16)?
+            0u8
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("server io error ($kind): $path")
+                1u8
+            }
+            _ => {
+                std.sys.Stdio.eprintln("server route configuration conflict")
+                1u8
+            }
+        }
+    }
+
+    std.sys.Stdio.eprintln("usage: blood run -- <build|serve>")
+    2u8
+}

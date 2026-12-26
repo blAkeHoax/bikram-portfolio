@@ -1,0 +1,94 @@
+namespace bikram_menu_portfolio
+
+test "escape_html sanitizes special characters" {
+    let raw = r#"<script>alert("hi & 'bye'")</script>"#
+    let escaped = escape_html(raw)
+    assert escaped == "&lt;script&gt;alert(&quot;hi &amp; &#39;bye&#39;&quot;)&lt;/script&gt;"
+    assert !escaped.contains("<")
+    assert !escaped.contains(">")
+}
+
+test "build emits dist artifacts and copies portrait byte-for-byte" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("./assets")?
+        let fake_png: Vec<u8> = [0x89u8, 0x50u8, 0x4eu8, 0x47u8, 0x0du8, 0x0au8, 0x1au8, 0x0au8, 1u8, 2u8, 3u8, 4u8]
+        std.sys.Fs.write("./assets/bikram-cutout.png", fake_png.clone())?
+
+        let report = build_site("./dist", "./assets")?
+        assert report.copied_portrait
+        assert std.sys.Fs.exists("./dist/index.html")?
+        assert std.sys.Fs.exists("./dist/styles.css")?
+        assert std.sys.Fs.exists("./dist/app.js")?
+        assert std.sys.Fs.exists("./dist/profile.json")?
+        assert std.sys.Fs.exists("./dist/assets/bikram-cutout.png")?
+
+        let copied = std.sys.Fs.read("./dist/assets/bikram-cutout.png")?
+        assert copied == fake_png
+
+        let html = std.sys.Fs.read_text("./dist/index.html")?
+        assert html.contains("Introduction")
+        assert html.contains("Work &amp; Demonstrations")
+        assert html.contains("My Journey")
+        assert html.contains("Communications &amp; Feedback")
+        assert html.contains("./assets/bikram-cutout.png")
+        assert html.contains("btn-view-spread")
+        assert html.contains("btn-view-grid")
+        assert html.contains("Spread View")
+        assert html.contains("Grid Overview")
+    }
+}
+
+test "socket-free HTTP routes serve dist and validate feedback API" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("./assets")?
+        let fake_png: Vec<u8> = [0x89u8, 0x50u8, 0x4eu8, 0x47u8, 0x0du8, 0x0au8, 0x1au8, 0x0au8]
+        std.sys.Fs.write("./assets/bikram-cutout.png", fake_png.clone())?
+        let _ = build_site("./dist", "./assets")?
+
+        let home = handle_request(.Get, "/", b"", "./dist", "./data", "./data/feedback.json")
+        assert home.status == 200u16
+        assert home.content_type.starts_with("text/html")
+
+        let img = handle_request(.Get, "/assets/bikram-cutout.png", b"", "./dist", "./data", "./data/feedback.json")
+        assert img.status == 200u16
+        assert img.content_type == "image/png"
+        assert match img.body {
+            .Bytes(bs) => bs == fake_png,
+            _ => false,
+        }
+
+        let bad_post = handle_request(
+            .Post,
+            "/api/feedback",
+            std.bytes.of_str(r#"{"name":"Chef Arjun","email":"arjun@hotel.com","message":"   "}"#).view_of(),
+            "./dist",
+            "./data",
+            "./data/feedback.json",
+        )
+        assert bad_post.status == 400u16
+
+        let ok_post = handle_request(
+            .Post,
+            "/api/feedback",
+            std.bytes.of_str(r#"{"name":"Chef Arjun","role":"Sous Chef","email":"arjun@hotel.com","message":"Great menu layout!"}"#).view_of(),
+            "./dist",
+            "./data",
+            "./data/feedback.json",
+        )
+        assert ok_post.status == 201u16
+
+        let list = handle_request(.Get, "/api/feedback", b"", "./dist", "./data", "./data/feedback.json")
+        assert list.status == 200u16
+        let list_body = match list.body {
+            .Text(s) => s,
+            _ => "",
+        }
+        assert list_body.contains("Chef Arjun")
+        assert list_body.contains("Great menu layout!")
+
+        provide { PortfolioApp } {
+            let router = http.compile_app()?
+            assert router.len() == 9
+        }
+    }
+}

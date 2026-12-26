@@ -1,0 +1,12 @@
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/bikram_menu_portfolio
+data/
+.vercel/
+assets/bikram-cutout-original.png

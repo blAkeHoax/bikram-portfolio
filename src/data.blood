@@ -1,0 +1,382 @@
+namespace bikram_menu_portfolio
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct TastingItem {
+    pub label: str,
+    pub title: str,
+    pub detail: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct CulinaryModule {
+    pub slug: str,
+    pub title: str,
+    pub course_no: str,
+    pub icon: str,
+    pub focus: str,
+    pub coursework: Vec<str>,
+    pub highlight: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct DemoPhoto {
+    pub id: str,
+    pub title: str,
+    pub venue: str,
+    pub caption: str,
+    pub image_path: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct LanguageSkill {
+    pub name: str,
+    pub level: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct EducationMilestone {
+    pub institution: str,
+    pub location: str,
+    pub program: str,
+    pub period: str,
+    pub status: str,
+    pub note: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct LogisticsStage {
+    pub step: u8,
+    pub title: str,
+    pub short_label: str,
+    pub responsibility: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct ContactInfo {
+    pub availability_pill: str,
+    pub availability_full: str,
+    pub location: str,
+    pub best_time: str,
+    pub phone_display: str,
+    pub phone_href: str,
+    pub email: str,
+    pub email_href: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct Profile {
+    pub full_name: str,
+    pub subtitle: str,
+    pub menu_meta: str,
+    pub portrait_src: str,
+    pub portrait_alt: str,
+    pub portrait_caption: str,
+    pub tasting_overview: Vec<TastingItem>,
+    pub culinary_modules: Vec<CulinaryModule>,
+    pub coursework_core: Vec<str>,
+    pub demo_photos: Vec<DemoPhoto>,
+    pub interests: Vec<str>,
+    pub languages: Vec<LanguageSkill>,
+    pub strengths: Vec<str>,
+    pub education: Vec<EducationMilestone>,
+    pub experience_company: str,
+    pub experience_location: str,
+    pub experience_role: str,
+    pub experience_period: str,
+    pub experience_duration: str,
+    pub logistics_stages: Vec<LogisticsStage>,
+    pub contact: ContactInfo,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct FeedbackInput {
+    pub name: str,
+    pub role: str = "",
+    pub email: str,
+    pub message: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct FeedbackEntry {
+    pub id: u64,
+    pub name: str,
+    pub role: str,
+    pub email: str,
+    pub message: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct FeedbackStore {
+    pub entries: Vec<FeedbackEntry>,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct ApiErrorResponse {
+    pub ok: bool,
+    pub error: str,
+}
+
+@derive(std.Json, std.Eq, std.Show)
+pub struct FeedbackCreatedResponse {
+    pub ok: bool,
+    pub entry: FeedbackEntry,
+    pub total: u64,
+}
+
+pub fn default_profile() -> Profile {
+    // Note: Edit `experience_period` below if the exact start month at Exportify Technologies changes.
+    let exp_period = "Feb 2025 – Sep 2025"
+
+    let core_skills: Vec<str> = [
+        "Food production",
+        "Precision cutting skills",
+        "Bakery & patisserie",
+        "Kitchen hygiene & safety",
+        "Food presentation",
+        "Basics of F&B service",
+        "Business communication",
+    ]
+
+    let overview: Vec<TastingItem> = [
+        TastingItem {
+            label: "STARTER",
+            title: "Diploma in Culinary Arts",
+            detail: "IIHM Kolkata (Expected 2027)",
+        },
+        TastingItem {
+            label: "MAIN COURSE",
+            title: "Operations Management",
+            detail: "IBS Mumbai (Graduated July 2025)",
+        },
+        TastingItem {
+            label: "LOGISTICS",
+            title: "Operations & Export Coordination",
+            detail: "Exportify Technologies (8 Months)",
+        },
+        TastingItem {
+            label: "EXPEDITE",
+            title: "Available ASAP",
+            detail: "12-Month Culinary Training Program",
+        },
+    ]
+
+    let modules: Vec<CulinaryModule> = [
+        CulinaryModule {
+            slug: "continental",
+            title: "Continental",
+            course_no: "01",
+            icon: "knife",
+            focus: "Classic mise en place, clean sauce foundations, controlled heat, and composed plating.",
+            coursework: [
+                "Food production",
+                "Precision cutting skills",
+                "Food presentation",
+                "Kitchen hygiene & safety",
+            ],
+            highlight: "Trained on uniform knife cuts, disciplined station setup, and balanced Western-style plate presentation.",
+        },
+        CulinaryModule {
+            slug: "indian",
+            title: "Indian",
+            course_no: "02",
+            icon: "steam",
+            focus: "Layered spice tempering, base gravies, methodical prep sequencing, and regional warmth.",
+            coursework: [
+                "Food production",
+                "Kitchen hygiene & safety",
+                "Precision cutting skills",
+                "Basics of F&B service",
+            ],
+            highlight: "Builds consistent masala preparation with careful sanitation and service-ready portioning.",
+        },
+        CulinaryModule {
+            slug: "indo-chinese",
+            title: "Indo-Chinese",
+            course_no: "03",
+            icon: "wok",
+            focus: "High-heat stir-frying, crisp aromatic prep, rapid sauce glazing, and timed pickup.",
+            coursework: [
+                "Food production",
+                "Precision cutting skills",
+                "Food presentation",
+                "Kitchen hygiene & safety",
+            ],
+            highlight: "Pairs sharp vegetable prep with high-tempo wok coordination and clear team communication.",
+        },
+        CulinaryModule {
+            slug: "thai",
+            title: "Thai",
+            course_no: "04",
+            icon: "steam",
+            focus: "Bright sweet-sour-salty-heat balance, delicate herb handling, and vibrant aromatic plates.",
+            coursework: [
+                "Food production",
+                "Precision cutting skills",
+                "Food presentation",
+                "Basics of F&B service",
+            ],
+            highlight: "Emphasizes fresh prep precision, clean aromatic reductions, and refined visual contrast.",
+        },
+        CulinaryModule {
+            slug: "bulk-cooking",
+            title: "Bulk Cooking",
+            course_no: "05",
+            icon: "pot",
+            focus: "High-volume banquet production, workflow sequencing, hygiene discipline, and batch consistency.",
+            coursework: [
+                "Food production",
+                "Kitchen hygiene & safety",
+                "Basics of F&B service",
+                "Business communication",
+            ],
+            highlight: "Combines culinary prep with operations training to keep large-scale kitchen runs organized and safe.",
+        },
+        CulinaryModule {
+            slug: "patisserie",
+            title: "Patisserie",
+            course_no: "06",
+            icon: "whisk",
+            focus: "Measured baking ratios, dough and batter discipline, tidy finishing, and delicate plating.",
+            coursework: [
+                "Bakery & patisserie",
+                "Food presentation",
+                "Kitchen hygiene & safety",
+                "Precision cutting skills",
+            ],
+            highlight: "Grounded in hands-on bakery & patisserie coursework and a genuine personal passion for baking.",
+        },
+    ]
+
+    let demos: Vec<DemoPhoto> = [
+        DemoPhoto {
+            id: "kiit-fest",
+            title: "KIIT Fest Coverage",
+            venue: "KIIT Fest · Event Photographer",
+            caption: "Captured live stage energy, crowds, and candid festival storytelling.",
+            image_path: "",
+        },
+        DemoPhoto {
+            id: "iiit-fest",
+            title: "IIIT Fest Bhubaneswar",
+            venue: "IIIT Fest · Event Photographer",
+            caption: "Documented cultural showcases, lighting moments, and campus highlights.",
+            image_path: "",
+        },
+        DemoPhoto {
+            id: "culinary-passions",
+            title: "Baking & Culinary Travel",
+            venue: "Personal Craft & Exploration",
+            caption: "Driven by baking, everyday cooking, and discovering food through travel.",
+            image_path: "",
+        },
+    ]
+
+    let interests: Vec<str> = [
+        "Event Photography",
+        "Baking",
+        "Cooking",
+        "Culinary Travel",
+    ]
+
+    let languages: Vec<LanguageSkill> = [
+        LanguageSkill { name: "English", level: "Expert" },
+        LanguageSkill { name: "Bangla", level: "Expert" },
+        LanguageSkill { name: "Hindi", level: "Fluent" },
+    ]
+
+    let strengths: Vec<str> = [
+        "Good in communication",
+        "Team player",
+        "Energetic",
+        "Fun & enthusiastic",
+        "Always up for any tasks",
+        "Eager to learn new things",
+    ]
+
+    let education: Vec<EducationMilestone> = [
+        EducationMilestone {
+            institution: "IIHM Institute of Hospitality and Skills",
+            location: "Kolkata, West Bengal",
+            program: "Diploma in Culinary Arts",
+            period: "Expected Graduation: 2027",
+            status: "IN PROGRESS",
+            note: "Core studies across food production, precision cutting skills, bakery & patisserie, kitchen hygiene & safety, food presentation, basics of F&B service, and business communication.",
+        },
+        EducationMilestone {
+            institution: "IBS Mumbai",
+            location: "Mumbai, India",
+            program: "Operations Management",
+            period: "Graduated: July 2025",
+            status: "COMPLETED",
+            note: "Built a strong foundation in workflow discipline, process coordination, stakeholder communication, and structured problem-solving.",
+        },
+    ]
+
+    let stages: Vec<LogisticsStage> = [
+        LogisticsStage {
+            step: 1u8,
+            title: "Customer Orders",
+            short_label: "Orders",
+            responsibility: "Intake, verify, and organize incoming customer orders so quantities, schedules, and shipment instructions align before dispatch.",
+        },
+        LogisticsStage {
+            step: 2u8,
+            title: "Vessel Container Booking",
+            short_label: "Booking",
+            responsibility: "Arrange vessel space and container bookings matched to cargo readiness and target departure windows.",
+        },
+        LogisticsStage {
+            step: 3u8,
+            title: "Shipping Line & Port Coordination",
+            short_label: "Port",
+            responsibility: "Coordinate smoothly with shipping lines and port stakeholders to keep container movement, gate-ins, and handovers on track.",
+        },
+        LogisticsStage {
+            step: 4u8,
+            title: "Govt. Portal Document Clearance",
+            short_label: "Clearance",
+            responsibility: "Submit, cross-check, and clear export documentation across government portals with careful accuracy.",
+        },
+        LogisticsStage {
+            step: 5u8,
+            title: "Safe & Timely Delivery",
+            short_label: "Delivery",
+            responsibility: "Follow shipments through final handover to confirm safe, reliable, and on-time delivery to customers.",
+        },
+    ]
+
+    let contact = ContactInfo {
+        availability_pill: "Available ASAP · 12mo Training",
+        availability_full: "Available ASAP · 12-Month Culinary Training Program",
+        location: "West Bengal, India",
+        best_time: "Anytime",
+        phone_display: "+91-9932019167",
+        phone_href: "tel:+919932019167",
+        email: "bikramsutradhar39@gmail.com",
+        email_href: "mailto:bikramsutradhar39@gmail.com",
+    }
+
+    Profile {
+        full_name: "Bikram Sutradhar",
+        subtitle: "Culinary Arts Trainee & Operations",
+        menu_meta: "4 Spreads · The Culinary Menu",
+        portrait_src: "./assets/bikram-cutout.png",
+        portrait_alt: "Bikram Sutradhar in chef coat",
+        portrait_caption: "BIKRAM SUTRADHAR · CULINARY TRAINEE",
+        tasting_overview: overview,
+        culinary_modules: modules,
+        coursework_core: core_skills,
+        demo_photos: demos,
+        interests,
+        languages,
+        strengths,
+        education,
+        experience_company: "Exportify Technologies Pvt. Ltd.",
+        experience_location: "Mumbai, India",
+        experience_role: "Operations & Export Logistics",
+        experience_period: exp_period,
+        experience_duration: "8 months",
+        logistics_stages: stages,
+        contact,
+    }
+}

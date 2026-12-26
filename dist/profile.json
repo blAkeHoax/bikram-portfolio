@@ -1,0 +1,241 @@
+{
+  "full_name": "Bikram Sutradhar",
+  "subtitle": "Culinary Arts Trainee & Operations",
+  "menu_meta": "4 Spreads · The Culinary Menu",
+  "portrait_src": "./assets/bikram-cutout.png",
+  "portrait_alt": "Bikram Sutradhar in chef coat",
+  "portrait_caption": "BIKRAM SUTRADHAR · CULINARY TRAINEE",
+  "tasting_overview": [
+    {
+      "label": "STARTER",
+      "title": "Diploma in Culinary Arts",
+      "detail": "IIHM Kolkata (Expected 2027)"
+    },
+    {
+      "label": "MAIN COURSE",
+      "title": "Operations Management",
+      "detail": "IBS Mumbai (Graduated July 2025)"
+    },
+    {
+      "label": "LOGISTICS",
+      "title": "Operations & Export Coordination",
+      "detail": "Exportify Technologies (8 Months)"
+    },
+    {
+      "label": "EXPEDITE",
+      "title": "Available ASAP",
+      "detail": "12-Month Culinary Training Program"
+    }
+  ],
+  "culinary_modules": [
+    {
+      "slug": "continental",
+      "title": "Continental",
+      "course_no": "01",
+      "icon": "knife",
+      "focus": "Classic mise en place, clean sauce foundations, controlled heat, and composed plating.",
+      "coursework": [
+        "Food production",
+        "Precision cutting skills",
+        "Food presentation",
+        "Kitchen hygiene & safety"
+      ],
+      "highlight": "Trained on uniform knife cuts, disciplined station setup, and balanced Western-style plate presentation."
+    },
+    {
+      "slug": "indian",
+      "title": "Indian",
+      "course_no": "02",
+      "icon": "steam",
+      "focus": "Layered spice tempering, base gravies, methodical prep sequencing, and regional warmth.",
+      "coursework": [
+        "Food production",
+        "Kitchen hygiene & safety",
+        "Precision cutting skills",
+        "Basics of F&B service"
+      ],
+      "highlight": "Builds consistent masala preparation with careful sanitation and service-ready portioning."
+    },
+    {
+      "slug": "indo-chinese",
+      "title": "Indo-Chinese",
+      "course_no": "03",
+      "icon": "wok",
+      "focus": "High-heat stir-frying, crisp aromatic prep, rapid sauce glazing, and timed pickup.",
+      "coursework": [
+        "Food production",
+        "Precision cutting skills",
+        "Food presentation",
+        "Kitchen hygiene & safety"
+      ],
+      "highlight": "Pairs sharp vegetable prep with high-tempo wok coordination and clear team communication."
+    },
+    {
+      "slug": "thai",
+      "title": "Thai",
+      "course_no": "04",
+      "icon": "steam",
+      "focus": "Bright sweet-sour-salty-heat balance, delicate herb handling, and vibrant aromatic plates.",
+      "coursework": [
+        "Food production",
+        "Precision cutting skills",
+        "Food presentation",
+        "Basics of F&B service"
+      ],
+      "highlight": "Emphasizes fresh prep precision, clean aromatic reductions, and refined visual contrast."
+    },
+    {
+      "slug": "bulk-cooking",
+      "title": "Bulk Cooking",
+      "course_no": "05",
+      "icon": "pot",
+      "focus": "High-volume banquet production, workflow sequencing, hygiene discipline, and batch consistency.",
+      "coursework": [
+        "Food production",
+        "Kitchen hygiene & safety",
+        "Basics of F&B service",
+        "Business communication"
+      ],
+      "highlight": "Combines culinary prep with operations training to keep large-scale kitchen runs organized and safe."
+    },
+    {
+      "slug": "patisserie",
+      "title": "Patisserie",
+      "course_no": "06",
+      "icon": "whisk",
+      "focus": "Measured baking ratios, dough and batter discipline, tidy finishing, and delicate plating.",
+      "coursework": [
+        "Bakery & patisserie",
+        "Food presentation",
+        "Kitchen hygiene & safety",
+        "Precision cutting skills"
+      ],
+      "highlight": "Grounded in hands-on bakery & patisserie coursework and a genuine personal passion for baking."
+    }
+  ],
+  "coursework_core": [
+    "Food production",
+    "Precision cutting skills",
+    "Bakery & patisserie",
+    "Kitchen hygiene & safety",
+    "Food presentation",
+    "Basics of F&B service",
+    "Business communication"
+  ],
+  "demo_photos": [
+    {
+      "id": "kiit-fest",
+      "title": "KIIT Fest Coverage",
+      "venue": "KIIT Fest · Event Photographer",
+      "caption": "Captured live stage energy, crowds, and candid festival storytelling.",
+      "image_path": ""
+    },
+    {
+      "id": "iiit-fest",
+      "title": "IIIT Fest Bhubaneswar",
+      "venue": "IIIT Fest · Event Photographer",
+      "caption": "Documented cultural showcases, lighting moments, and campus highlights.",
+      "image_path": ""
+    },
+    {
+      "id": "culinary-passions",
+      "title": "Baking & Culinary Travel",
+      "venue": "Personal Craft & Exploration",
+      "caption": "Driven by baking, everyday cooking, and discovering food through travel.",
+      "image_path": ""
+    }
+  ],
+  "interests": [
+    "Event Photography",
+    "Baking",
+    "Cooking",
+    "Culinary Travel"
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Expert"
+    },
+    {
+      "name": "Bangla",
+      "level": "Expert"
+    },
+    {
+      "name": "Hindi",
+      "level": "Fluent"
+    }
+  ],
+  "strengths": [
+    "Good in communication",
+    "Team player",
+    "Energetic",
+    "Fun & enthusiastic",
+    "Always up for any tasks",
+    "Eager to learn new things"
+  ],
+  "education": [
+    {
+      "institution": "IIHM Institute of Hospitality and Skills",
+      "location": "Kolkata, West Bengal",
+      "program": "Diploma in Culinary Arts",
+      "period": "Expected Graduation: 2027",
+      "status": "IN PROGRESS",
+      "note": "Core studies across food production, precision cutting skills, bakery & patisserie, kitchen hygiene & safety, food presentation, basics of F&B service, and business communication."
+    },
+    {
+      "institution": "IBS Mumbai",
+      "location": "Mumbai, India",
+      "program": "Operations Management",
+      "period": "Graduated: July 2025",
+      "status": "COMPLETED",
+      "note": "Built a strong foundation in workflow discipline, process coordination, stakeholder communication, and structured problem-solving."
+    }
+  ],
+  "experience_company": "Exportify Technologies Pvt. Ltd.",
+  "experience_location": "Mumbai, India",
+  "experience_role": "Operations & Export Logistics",
+  "experience_period": "Feb 2025 – Sep 2025",
+  "experience_duration": "8 months",
+  "logistics_stages": [
+    {
+      "step": 1,
+      "title": "Customer Orders",
+      "short_label": "Orders",
+      "responsibility": "Intake, verify, and organize incoming customer orders so quantities, schedules, and shipment instructions align before dispatch."
+    },
+    {
+      "step": 2,
+      "title": "Vessel Container Booking",
+      "short_label": "Booking",
+      "responsibility": "Arrange vessel space and container bookings matched to cargo readiness and target departure windows."
+    },
+    {
+      "step": 3,
+      "title": "Shipping Line & Port Coordination",
+      "short_label": "Port",
+      "responsibility": "Coordinate smoothly with shipping lines and port stakeholders to keep container movement, gate-ins, and handovers on track."
+    },
+    {
+      "step": 4,
+      "title": "Govt. Portal Document Clearance",
+      "short_label": "Clearance",
+      "responsibility": "Submit, cross-check, and clear export documentation across government portals with careful accuracy."
+    },
+    {
+      "step": 5,
+      "title": "Safe & Timely Delivery",
+      "short_label": "Delivery",
+      "responsibility": "Follow shipments through final handover to confirm safe, reliable, and on-time delivery to customers."
+    }
+  ],
+  "contact": {
+    "availability_pill": "Available ASAP · 12mo Training",
+    "availability_full": "Available ASAP · 12-Month Culinary Training Program",
+    "location": "West Bengal, India",
+    "best_time": "Anytime",
+    "phone_display": "+91-9932019167",
+    "phone_href": "tel:+919932019167",
+    "email": "bikramsutradhar39@gmail.com",
+    "email_href": "mailto:bikramsutradhar39@gmail.com"
+  }
+}

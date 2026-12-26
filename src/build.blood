@@ -1,0 +1,71 @@
+namespace bikram_menu_portfolio
+
+pub struct BuildReport {
+    pub out_dir: str,
+    pub copied_portrait: bool,
+    pub demo_images: Vec<str>,
+}
+
+priv fn is_demo_image(name: str) -> bool {
+    let lower = name.lower()
+    lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".webp")
+}
+
+/// Lists sorted image filenames from `demos_dir`, returning an empty list if the folder is missing.
+pub fn list_demo_images(demos_dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let exists = std.sys.Fs.exists(demos_dir)?
+    if !exists {
+        return []
+    }
+    let entries = std.sys.Fs.list(demos_dir)?
+    let out: Vec<str> = []
+    for e in entries {
+        if e.kind == .File && !e.hidden && is_demo_image(e.name) {
+            out.push(e.name.clone())
+        }
+    }
+    out.sort()
+    out
+}
+
+/// Emits the static portfolio site into `out_dir` and copies binary assets byte-for-byte.
+pub fn build_site(out_dir: str, assets_dir: str) -> BuildReport needs { std.sys.Fs } fails { std.sys.IoError } {
+    let p = default_profile()
+    let out_assets = "$out_dir/assets"
+    let demos_src = "$assets_dir/demos"
+    let demos_dst = "$out_assets/demos"
+
+    std.sys.Fs.make_dir_all(out_dir)?
+    std.sys.Fs.make_dir_all(out_assets)?
+
+    let demo_images = list_demo_images(demos_src)?
+    let html = render_index_html(p, demo_images)
+    let css = render_styles_css()
+    let js = render_app_js(p)
+    let json = render_profile_json(p)
+
+    std.sys.write_text("$out_dir/index.html", html)?
+    std.sys.write_text("$out_dir/styles.css", css)?
+    std.sys.write_text("$out_dir/app.js", js)?
+    std.sys.write_text("$out_dir/profile.json", json)?
+
+    let portrait_src = "$assets_dir/bikram-cutout.png"
+    let portrait_dst = "$out_assets/bikram-cutout.png"
+    let copied_portrait = std.sys.Fs.exists(portrait_src)?
+    if copied_portrait {
+        let bytes = std.sys.Fs.read(portrait_src)?
+        std.sys.Fs.write(portrait_dst, bytes)?
+    }
+
+    if demo_images.len() > 0 {
+        std.sys.Fs.make_dir_all(demos_dst)?
+        for fname in demo_images {
+            let src_path = "$demos_src/$fname"
+            let dst_path = "$demos_dst/$fname"
+            let bytes = std.sys.Fs.read(src_path)?
+            std.sys.Fs.write(dst_path, bytes)?
+        }
+    }
+
+    BuildReport { out_dir: out_dir.clone(), copied_portrait, demo_images }
+}
